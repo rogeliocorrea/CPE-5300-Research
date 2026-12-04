@@ -1,6 +1,6 @@
 
 #include "binary_search.h"
-#include <omp.h>
+
 
 //Basic binary search
 int binary_search_cpu(const int *arr, int size, int target) {

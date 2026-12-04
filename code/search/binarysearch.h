@@ -2,6 +2,8 @@
 #ifndef BINARY_SEARCH_H
 #define BINARY_SEARCH_H
 
+#include <omp.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
