@@ -21,6 +21,14 @@ int main() {
             arr[i] = i * 2;
         }
     
+
+    //Generate random targets
+    srand(11);
+
+    for (int i = 0; i < numTargets; i++) {
+        targets[i] = rand() % (2 * n);
+    }
+
     int *arr = (int *)malloc(arr_bytes);
     int *targets = (int *)malloc(target_bytes);
     int *seqResults = (int *)malloc(target_bytes);
