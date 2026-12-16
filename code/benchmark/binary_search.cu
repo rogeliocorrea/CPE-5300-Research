@@ -285,14 +285,25 @@ printf("All search results correct\n");
 }
 
 
-int main() {
+int main()
+{
+    int n = 1048576;
+    int cpu_threads = 28;
+    int threads_per_block = 1024; //RTX 5080 maximum
+    int num_targets = 4096;
 
-    int n = 1048576; //Nums
-    int num_targets = 65536; //Number of targets
-    int cpu_threads = 4; //Number of CPU threads
-    int threads_per_block = 256;
+    benchmark(n, num_targets, cpu_threads, threads_per_block);
 
+    num_targets = 16384;
+    benchmark(n, num_targets, cpu_threads, threads_per_block);
 
+    num_targets = 65536;
+    benchmark(n, num_targets, cpu_threads, threads_per_block);
+
+    num_targets = 262144;
+    benchmark(n, num_targets, cpu_threads, threads_per_block);
+
+    num_targets = 1048576;
     benchmark(n, num_targets, cpu_threads, threads_per_block);
 
     return 0;
