@@ -4,8 +4,8 @@
 #include <cuda_runtime.h>
 
 
-// Binary search 
-int binary_search(const int *arr, int size, int target) {
+//Binary search 
+int binary_search(int *arr, int size, int target) {
     int left = 0;
     int right = size - 1;
 
@@ -25,9 +25,8 @@ int binary_search(const int *arr, int size, int target) {
 }
 
 
-// Sequential binary search
-void binary_search_cpu_sequential(const int *arr, int size, const int *targets,
-                              int num_targets, int *results) {
+//Sequential binary search
+void binary_search_cpu_sequential(int *arr, int size, int *targets, int num_targets, int *results) {
     for (int i = 0; i < num_targets; i++) {
         results[i] = binary_search(
             arr, size, targets[i]
@@ -36,9 +35,8 @@ void binary_search_cpu_sequential(const int *arr, int size, const int *targets,
 }
 
 
-// Parallel binary search using OpenMP
-void binary_search_cpu_parallel(const int *arr, int size, const int *targets,
-                                  int num_targets, int *results, int num_threads) {
+//Parallel binary search using OpenMP
+void binary_search_cpu_parallel(int *arr, int size, int *targets, int num_targets, int *results, int num_threads) {
 
     #pragma omp parallel for num_threads(num_threads)
     for (int i = 0; i < num_targets; i++) {
@@ -49,20 +47,19 @@ void binary_search_cpu_parallel(const int *arr, int size, const int *targets,
 }
 
 
-// GPU Binary search helper
-__global__ void binary_search_gpu_helper(const int *arr, int size, const int *targets,
-                                            int num_targets, int *results) {
+//GPU Binary search helper
+__global__ void binary_search_gpu_helper(int *arr, int size, int *targets, int num_targets, int *results) {
     
-    // Get thread IDs
+    //Get thread IDs
     int tid = blockIdx.x * blockDim.x + threadIdx.x;
 
-    // End extra threads
+    //End extra threads
     if (tid >= num_targets) return;
 
-    // Pick targets
+    //Pick targets
     int target = targets[tid];
 
-    // Usual binary search
+    //Usual binary search
     int left = 0;
     int right = size - 1;
 
@@ -84,9 +81,8 @@ __global__ void binary_search_gpu_helper(const int *arr, int size, const int *ta
 }
 
 
-// GPU Binary search wrapper
-void binary_search_gpu(const int *d_arr, int size, const int *d_targets,
-                        int num_targets, int *d_results, int threads_per_block) {
+//GPU Binary search wrapper
+void binary_search_gpu(int *d_arr, int size, int *d_targets, int num_targets, int *d_results, int threads_per_block) {
     
     int blocks = (num_targets - 1) / threads_per_block + 1;
 
@@ -100,13 +96,13 @@ void binary_search_gpu(const int *d_arr, int size, const int *d_targets,
 
 
 
-// Benchmark
+//Benchmark
 void benchmark(int n, int num_targets, int cpu_threads, int threads_per_block) {
 
     size_t arr_bytes = (size_t)n * sizeof(int);
     size_t result_bytes = (size_t)num_targets * sizeof(int);
 
-    // Allocate CPU memory
+    //Allocate CPU memory
     int *arr = (int *)malloc(arr_bytes);
     int *targets = (int *)malloc(result_bytes);
 
@@ -120,19 +116,19 @@ void benchmark(int n, int num_targets, int cpu_threads, int threads_per_block) {
         exit(1);
     }
 
-    // Generate sorted array of even nums
+    //Generate sorted array of even nums
     for (int i = 0; i < n; i++) {
         arr[i] = i * 2;
     }
 
-    // Generate random search targets
+    //Generate random search targets
     srand(11);
 
     for (int i = 0; i < num_targets; i++) {
         targets[i] = rand() % (2 * n);
     }
 
-    // Allocate GPU memory
+    //Allocate GPU memory
     int *d_arr;
     int *d_targets;
     int *d_results;
@@ -158,8 +154,7 @@ void benchmark(int n, int num_targets, int cpu_threads, int threads_per_block) {
         exit(1);
     }
 
-    // Sequential CPU
-    //-----------------------------
+    //Sequential CPU
     double start = omp_get_wtime();
 
     binary_search_cpu_sequential(arr, n, targets, num_targets, sequential_cpu_results);
@@ -167,18 +162,15 @@ void benchmark(int n, int num_targets, int cpu_threads, int threads_per_block) {
     double sequential_time = (omp_get_wtime() - start) * 1000.0;
 
 
-    // Parallel CPU
-    //-----------------------------
+    //Parallel CPU
     start = omp_get_wtime();
 
-    binary_search_cpu_parallel(arr, n, targets, num_targets,
-                                parallel_cpu_results, cpu_threads);
+    binary_search_cpu_parallel(arr, n, targets, num_targets, parallel_cpu_results, cpu_threads);
 
     double parallel_cpu_time = (omp_get_wtime() - start) * 1000.0;
 
 
-    // GPU
-    //-----------------------------
+    //GPU
     double gpu_start = omp_get_wtime();
 
     cudaMemcpy(d_arr, arr, arr_bytes, cudaMemcpyHostToDevice);
@@ -195,8 +187,7 @@ void benchmark(int n, int num_targets, int cpu_threads, int threads_per_block) {
         exit(1);
     }
 
-    binary_search_gpu(d_arr, n, d_targets, num_targets,
-                        d_results, threads_per_block);
+    binary_search_gpu(d_arr, n, d_targets, num_targets, d_results, threads_per_block);
 
     if (cudaGetLastError() != cudaSuccess) {
         printf("GPU binary search failed\n");
@@ -212,13 +203,13 @@ void benchmark(int n, int num_targets, int cpu_threads, int threads_per_block) {
 
     double gpu_time = (omp_get_wtime() - gpu_start) * 1000.0;
 
-    // Result verification
+    //Result verification
     for (int i = 0; i < num_targets; i++) {
         int expected = -1;
 
-        if (targets[i] % 2 == 0) expected = targets[i] / 2; // Calculate the expected result
+        if (targets[i] % 2 == 0) expected = targets[i] / 2; //Calculate the expected result
 
-        // Check the result against the lists
+        //Check the result against the lists
         if (sequential_cpu_results[i] != expected ||
             parallel_cpu_results[i] != expected ||
             gpu_results[i] != expected) {
@@ -232,8 +223,7 @@ printf("All search results correct\n");
 
 
 
-    // Print results
-    //-------------------------------
+    //Print results
     printf("Array size:        %d\n", n);
     printf("Number of targets: %d\n", num_targets);
     printf("CPU threads:       %d\n", cpu_threads);
@@ -249,33 +239,13 @@ printf("All search results correct\n");
 
     printf("Parallel CPU vs sequential CPU: %.3fx\n", sequential_time / parallel_cpu_time);
 
-    printf("GPU vs sequential CPU:          %.3fx\n", sequential_time / gpu_time);
+    printf("GPU vs sequential CPU: %.3fx\n", sequential_time / gpu_time);
 
-    printf("GPU vs parallel CPU:            %.3fx\n", parallel_cpu_time / gpu_time);
+    printf("GPU vs parallel CPU: %.3fx\n", parallel_cpu_time / gpu_time);
 
-    // Free
-    //---------------------------
     cudaFree(d_arr);
-
-    if (cudaGetLastError() != cudaSuccess) {
-        printf("CUDA arr free failed\n");
-        exit(1);
-    }
-
     cudaFree(d_targets);
-    
-    if (cudaGetLastError() != cudaSuccess) {
-        printf("CUDA targets free failed\n");
-        exit(1);
-    }
-
     cudaFree(d_results);
-
-    
-    if (cudaGetLastError() != cudaSuccess) {
-        printf("CUDA results free failed\n");
-        exit(1);
-    }
 
     free(arr);
     free(targets);

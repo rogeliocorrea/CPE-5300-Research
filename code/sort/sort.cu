@@ -220,7 +220,7 @@ int main(int argc, char **argv)
     cpu = (uint32_t *)malloc(bytes);
     //rand returns a 31 bit random number not completely sure why so im taking 16 bits from two rands to make 1 32 bit number
     srand(42); //favorite seed
-    for (uint32_t asdfsadffdsadfsffffi = 0; i < n; i++)
+    for (uint32_t i = 0; i < n; i++)
     {
         uint32_t high = (uint32_t)rand() & 0xffffu;
         uint32_t low = (uint32_t)rand() & 0xffffu;
