@@ -86,12 +86,7 @@ void binary_search_gpu(int *d_arr, int size, int *d_targets, int num_targets, in
     
     int blocks = (num_targets - 1) / threads_per_block + 1;
 
-    binary_search_gpu_helper<<<blocks, threads_per_block>>>(
-        d_arr,
-        size,
-        d_targets,
-        num_targets,
-        d_results);
+    binary_search_gpu_helper<<<blocks, threads_per_block>>>(d_arr, size, d_targets, num_targets, d_results);
 }
 
 
@@ -110,8 +105,7 @@ void benchmark(int n, int num_targets, int cpu_threads, int threads_per_block) {
     int *parallel_cpu_results = (int *)malloc(result_bytes);
     int *gpu_results = (int *)malloc(result_bytes);
 
-    if (arr == NULL || targets == NULL || sequential_cpu_results == NULL ||
-        parallel_cpu_results == NULL || gpu_results == NULL) {
+    if (arr == NULL || targets == NULL || sequential_cpu_results == NULL || parallel_cpu_results == NULL || gpu_results == NULL) {
         printf("CPU malloc failed\n");
         exit(1);
     }
@@ -210,10 +204,7 @@ void benchmark(int n, int num_targets, int cpu_threads, int threads_per_block) {
         if (targets[i] % 2 == 0) expected = targets[i] / 2; //Calculate the expected result
 
         //Check the result against the lists
-        if (sequential_cpu_results[i] != expected ||
-            parallel_cpu_results[i] != expected ||
-            gpu_results[i] != expected) {
-
+        if (sequential_cpu_results[i] != expected || parallel_cpu_results[i] != expected || gpu_results[i] != expected) {
             printf("Incorrect result at target %d\n", i);
             exit(1);
         }
